@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sydney Features Health Check Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.healthy {
+            background: #10b981;
+            color: white;
+        }
+
+        .stat-icon.unhealthy {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stat-icon.warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .stat-content h3 {
+            font-size: 2rem;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .stat-content p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            transition: background 0.3s;
+        }
+
+        .feature-card.healthy::before {
+            background: #10b981;
+        }
+
+        .feature-card.unhealthy::before {
+            background: #ef4444;
+        }
+
+        .feature-card.checking::before {
+            background: #f59e0b;
+        }
+
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .feature-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .status-indicator {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.healthy {
+            background: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .status-indicator.unhealthy {
+            background: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .status-indicator.checking {
+            background: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .feature-details {
+            color: #6b7280;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .feature-details div {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .feature-details .label {
+            font-weight: 500;
+        }
+
+        .feature-details .value {
+            color: #1f2937;
+        }
+
+        .response-time {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .response-time.fast {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .response-time.medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .response-time.slow {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .last-checked {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1f2937;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Sydney Features Health Check Dashboard</h1>
+            <p class="subtitle">Real-time monitoring of all Sydney application features</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-icon healthy">
+                    <span>✓</span>
+                </div>
+                <div class="stat-content">
+                    <h3 id="healthyCount">0</h3>
+                    <p>Healthy Services</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon unhealthy">
+                    <span>✗</span>
+                </div>
+                <div class="stat-content">
+                    <h3 id="unhealthyCount">0</h3>
+                    <p>Down Services</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <span>⚠</span>
+                </div>
+                <div class="stat-content">
+                    <h3 id="avgResponseTime">0ms</h3>
+                    <p>Avg Response Time</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" id="featuresGrid"></div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="checkAllHealth()">
+                <span id="refreshIcon">🔄</span>
+                <span>Refresh All</span>
+            </button>
+            <button class="btn btn-success" onclick="simulateAllHealthy()">
+                ✓ Simulate All Healthy
+            </button>
+            <button class="btn btn-danger" onclick="simulateRandomFailures()">
+                ⚠ Simulate Failures
+            </button>
+            <div class="auto-refresh">
+                <label for="autoRefresh">Auto-refresh (30s):</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const features = [
+            { id: 'login', name: 'Login', endpoint: '/api/auth/login' },
+            { id: 'registration', name: 'Registration', endpoint: '/api/auth/register' },
+            { id: 'fup', name: 'FUP', endpoint: '/api/fup/status' },
+            { id: 'pharmacy', name: 'Pharmacy', endpoint: '/api/pharmacy/prescriptions' },
+            { id: 'claims', name: 'Claims', endpoint: '/api/claims/list' },
+            { id: 'prior-auth', name: 'Prior Authorization', endpoint: '/api/prior-auth/status' },
+            { id: 'benefits', name: 'Benefits', endpoint: '/api/benefits/summary' },
+            { id: 'id-card', name: 'ID Card', endpoint: '/api/idcard/digital' },
+            { id: 'health-dashboard', name: 'My Health Dashboard', endpoint: '/api/health/dashboard' },
+            { id: 'find-care', name: 'Find Care', endpoint: '/api/providers/search' },
+            { id: 'bill-pay', name: 'Bill Pay', endpoint: '/api/billing/payments' },
+            { id: 'profile', name: 'Profile', endpoint: '/api/profile/details' },
+            { id: 'spending-accounts', name: 'Spending Accounts', endpoint: '/api/spending/accounts' }
+        ];
+
+        let autoRefreshInterval = null;
+        let featureStates = {};
+
+        function initializeDashboard() {
+            const grid = document.getElementById('featuresGrid');
+            grid.innerHTML = '';
+            
+            features.forEach(feature => {
+                featureStates[feature.id] = {
+                    status: 'checking',
+                    responseTime: 0,
+                    lastChecked: null,
+                    uptime: 100
+                };
+                
+                const card = createFeatureCard(feature);
+                grid.appendChild(card);
+            });
+            
+            checkAllHealth();
+        }
+
+        function createFeatureCard(feature) {
+            const card = document.createElement('div');
+            card.className = 'feature-card checking';
+            card.id = `card-${feature.id}`;
+            
+            card.innerHTML = `
+                <div class="feature-header">
+                    <div class="feature-name">${feature.name}</div>
+                    <div class="status-indicator checking" id="status-${feature.id}">
+                        ⏳
+                    </div>
+                </div>
+                <div class="feature-details">
+                    <div>
+                        <span class="label">Endpoint:</span>
+                        <span class="value">${feature.endpoint}</span>
+                    </div>
+                    <div>
+                        <span class="label">Response Time:</span>
+                        <span class="response-time medium" id="response-${feature.id}">--</span>
+                    </div>
+                    <div>
+                        <span class="label">Uptime:</span>
+                        <span class="value" id="uptime-${feature.id}">100%</span>
+                    </div>
+                    <div>
+                        <span class="label">Status:</span>
+                        <span class="value" id="status-text-${feature.id}">Checking...</span>
+                    </div>
+                </div>
+                <div class="last-checked" id="checked-${feature.id}">
+                    Never checked
+                </div>
+            `;
+            
+            return card;
+        }
+
+        async function checkFeatureHealth(feature) {
+            const startTime = Date.now();
+            
+            // Simulate API call with random response time and occasional failures
+            await new Promise(resolve => setTimeout(resolve, Math.random() * 1000 + 200));
+            
+            const responseTime = Date.now() - startTime;
+            const isHealthy = Math.random() > 0.15; // 85% success rate
+            
+            const state = featureStates[feature.id];
+            state.status = isHealthy ? 'healthy' : 'unhealthy';
+            state.responseTime = responseTime;
+            state.lastChecked = new Date();
+            
+            // Update uptime calculation
+            if (!isHealthy) {
+                state.uptime = Math.max(0, state.uptime - 5);
+            } else {
+                state.uptime = Math.min(100, state.uptime + 0.5);
+            }
+            
+            updateFeatureCard(feature);
+        }
+
+        function updateFeatureCard(feature) {
+            const state = featureStates[feature.id];
+            const card = document.getElementById(`card-${feature.id}`);
+            const statusIndicator = document.getElementById(`status-${feature.id}`);
+            const responseTimeEl = document.getElementById(`response-${feature.id}`);
+            const uptimeEl = document.getElementById(`uptime-${feature.id}`);
+            const statusTextEl = document.getElementById(`status-text-${feature.id}`);
+            const lastCheckedEl = document.getElementById(`checked-${feature.id}`);
+            
+            // Update card class
+            card.className = `feature-card ${state.status}`;
+            
+            // Update status indicator
+            statusIndicator.className = `status-indicator ${state.status}`;
+            statusIndicator.textContent = state.status === 'healthy' ? '✓' : '✗';
+            
+            // Update response time
+            const rtClass = state.responseTime < 300 ? 'fast' : state.responseTime < 800 ? 'medium' : 'slow';
+            responseTimeEl.className = `response-time ${rtClass}`;
+            responseTimeEl.textContent = `${state.responseTime}ms`;
+            
+            // Update uptime
+            uptimeEl.textContent = `${state.uptime.toFixed(1)}%`;
+            
+            // Update status text
+            statusTextEl.textContent = state.status === 'healthy' ? 'Operational' : 'Service Down';
+            statusTextEl.style.color = state.status === 'healthy' ? '#10b981' : '#ef4444';
+            
+            // Update last checked
+            if (state.lastChecked) {
+                lastCheckedEl.textContent = `Last checked: ${state.lastChecked.toLocaleTimeString()}`;
+            }
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const healthy = Object.values(featureStates).filter(s => s.status === 'healthy').length;
+            const unhealthy = Object.values(featureStates).filter(s => s.status === 'unhealthy').length;
+            const avgResponse = Object.values(featureStates)
+                .reduce((sum, s) => sum + s.responseTime, 0) / features.length;
+            
+            document.getElementById('healthyCount').textContent = healthy;
+            document.getElementById('unhealthyCount').textContent = unhealthy;
+            document.getElementById('avgResponseTime').textContent = `${Math.round(avgResponse)}ms`;
+        }
+
+        async function checkAllHealth() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            refreshIcon.innerHTML = '<div class="loading-spinner"></div>';
+            
+            const promises = features.map(feature => checkFeatureHealth(feature));
+            await Promise.all(promises);
+            
+            refreshIcon.textContent = '🔄';
+        }
+
+        function simulateAllHealthy() {
+            features.forEach(feature => {
+                const state = featureStates[feature.id];
+                state.status = 'healthy';
+                state.responseTime = Math.random() * 200 + 100;
+                state.lastChecked = new Date();
+                state.uptime = 100;
+                updateFeatureCard(feature);
+            });
+        }
+
+        function simulateRandomFailures() {
+            features.forEach(feature => {
+                const state = featureStates[feature.id];
+                state.status = Math.random() > 0.3 ? 'healthy' : 'unhealthy';
+                state.responseTime = Math.random() * 1000 + 200;
+                state.lastChecked = new Date();
+                if (state.status === 'unhealthy') {
+                    state.uptime = Math.max(0, state.uptime - 10);
+                }
+                updateFeatureCard(feature);
+            });
+        }
+
+        function toggleAutoRefresh() {
+            const checkbox = document.getElementById('autoRefresh');
+            
+            if (checkbox.checked) {
+                autoRefreshInterval = setInterval(checkAllHealth, 30000);
+                console.log('Auto-refresh enabled (30s interval)');
+            } else {
+                if (autoRefreshInterval) {
+                    clearInterval(autoRefreshInterval);
+                    autoRefreshInterval = null;
+                }
+                console.log('Auto-refresh disabled');
+            }
+        }
+
+        // Initialize dashboard on load
+        window.addEventListener('load', initializeDashboard);
+    </script>
+</body>
+</html>
