@@ -3,84 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="format-detection" content="telephone=yes">
-    <title>Tel Link Test</title>
+    <title>NoGodOnlyLogic - Projects</title>
     <style>
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
-            font-size: 18px;
-            max-width: 600px;
-            margin: 0 auto;
         }
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
+
+        .container {
+            max-width: 800px;
+            width: 100%;
         }
-        a { 
-            display: block; 
-            padding: 15px;
-            background: #f0f0f0;
-            text-decoration: none;
-            color: #007AFF;
-            border-radius: 8px;
-            border: 2px solid transparent;
-            transition: all 0.2s;
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
         }
-        a:active {
-            background: #e0e0e0;
-            border-color: #007AFF;
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
         }
-        .info {
-            font-size: 12px;
-            color: #666;
-            margin-top: 10px;
-            padding: 10px;
-            background: white;
-            border-radius: 4px;
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
         }
-        .test-grid {
+
+        .projects-grid {
             display: grid;
-            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
             margin-bottom: 30px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .project-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .project-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .project-description {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .project-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e0e7ff;
+            color: #4f46e5;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+
+        .project-badge.new {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>Mobile Safari Tel Link Test</h1>
-    
-    <div class="test-grid">
-        <a target="_self" href="tel:+18001234567">
-            ✅ E.164: +18001234567
-        </a>
-        <a target="_self" href="tel:+1-800-123-4567">
-            ❓ With dashes: +1-800-123-4567
-        </a>
-        <a target="_self" href="tel:18001234567">
-            ❓ No country: 18001234567
-        </a>
-    </div>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 NoGodOnlyLogic</h1>
+            <p>Development Projects & Tools</p>
+        </div>
 
-    <div class="info">
-        <strong>Instructions:</strong>
-        <ol>
-            <li>Open this file on your iPhone in Safari</li>
-            <li>Tap each link to test which format works</li>
-            <li>Note which ones successfully open the phone dialer</li>
-        </ol>
-        <p><strong>Expected:</strong> The first link (E.164 format) should work reliably on mobile Safari.</p>
+        <div class="projects-grid">
+            <a href="sydney-health-dashboard.html" class="project-card">
+                <div class="project-icon">🏥</div>
+                <div class="project-title">Sydney Health Dashboard</div>
+                <div class="project-description">
+                    Real-time health monitoring dashboard for 13 Sydney application features. 
+                    Track status, response times, and uptime with auto-refresh capabilities.
+                </div>
+                <span class="project-badge new">New</span>
+                <span class="project-badge">Production</span>
+            </a>
+
+            <a href="tel-link-test.html" class="project-card">
+                <div class="project-icon">📱</div>
+                <div class="project-title">Tel Link Test</div>
+                <div class="project-description">
+                    Mobile Safari telephone link testing tool. Test different tel: link formats 
+                    to verify which work reliably on iOS devices.
+                </div>
+                <span class="project-badge">Testing</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>Built with ❤️ | Last updated: June 2026</p>
+        </div>
     </div>
 
     <script>
-        // Log all tel links for debugging
-        console.log('Tel links on page:');
-        document.querySelectorAll('a[href^="tel:"]').forEach((link, i) => {
-            console.log(`Link ${i + 1}:`, {
-                href: link.href,
-                getAttribute: link.getAttribute('href'),
-                text: link.textContent.trim()
-            });
-        });
+        // Auto-redirect to dashboard if coming from specific URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('redirect') === 'dashboard') {
+            window.location.href = 'sydney-health-dashboard.html';
+        }
     </script>
 </body>
 </html>

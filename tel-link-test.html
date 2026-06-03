@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=yes">
+    <title>Tel Link Test</title>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 20px;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        a { 
+            display: block; 
+            padding: 15px;
+            background: #f0f0f0;
+            text-decoration: none;
+            color: #007AFF;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        a:active {
+            background: #e0e0e0;
+            border-color: #007AFF;
+        }
+        .info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+        .test-grid {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mobile Safari Tel Link Test</h1>
+    
+    <div class="test-grid">
+        <a target="_self" href="tel:+18001234567">
+            ✅ E.164: +18001234567
+        </a>
+        <a target="_self" href="tel:+1-800-123-4567">
+            ❓ With dashes: +1-800-123-4567
+        </a>
+        <a target="_self" href="tel:18001234567">
+            ❓ No country: 18001234567
+        </a>
+    </div>
+
+    <div class="info">
+        <strong>Instructions:</strong>
+        <ol>
+            <li>Open this file on your iPhone in Safari</li>
+            <li>Tap each link to test which format works</li>
+            <li>Note which ones successfully open the phone dialer</li>
+        </ol>
+        <p><strong>Expected:</strong> The first link (E.164 format) should work reliably on mobile Safari.</p>
+    </div>
+
+    <script>
+        // Log all tel links for debugging
+        console.log('Tel links on page:');
+        document.querySelectorAll('a[href^="tel:"]').forEach((link, i) => {
+            console.log(`Link ${i + 1}:`, {
+                href: link.href,
+                getAttribute: link.getAttribute('href'),
+                text: link.textContent.trim()
+            });
+        });
+    </script>
+</body>
+</html>
